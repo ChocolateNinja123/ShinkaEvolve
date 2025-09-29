@@ -133,11 +133,7 @@ GEMINI_MODELS = {
         "input_price": 1.25 / M,
         "output_price": 10.0 / M,
     },
-    "gemini-2.5-flash": {
-        "input_price": 0.3 / M,
-        "output_price": 2.5 / M,
-    },
-    "gemini-2.5-flash-lite-preview-06-17": {
+    "gemini-2.5-flash-preview-09-2025": {
         "input_price": 0.1 / M,
         "output_price": 0.4 / M,
     },
@@ -184,8 +180,7 @@ REASONING_DEEPSEEK_MODELS = [
 
 REASONING_GEMINI_MODELS = [
     "gemini-2.5-pro",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite-preview-06-17",
+    "gemini-2.5-flash-preview-09-2025",
 ]
 
 REASONING_AZURE_MODELS = [

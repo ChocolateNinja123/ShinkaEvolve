@@ -19,7 +19,7 @@ from .models import (
     query_anthropic,
     query_openai,
     query_deepseek,
-    query_gemini,
+    query_google,
     QueryResult,
 )
 import logging
@@ -199,7 +199,7 @@ def query(
 ) -> QueryResult:
     """Query the LLM."""
     client, model_name = get_client_llm(
-        model_name, structured_output=output_model is not None
+        model_name, structured_output=output_model is not None, system_msg=system_msg
     )
     if model_name in CLAUDE_MODELS.keys() or "anthropic" in model_name:
         query_fn = query_anthropic
@@ -208,7 +208,7 @@ def query(
     elif model_name in DEEPSEEK_MODELS.keys():
         query_fn = query_deepseek
     elif model_name in GEMINI_MODELS.keys():
-        query_fn = query_gemini
+        query_fn = query_google
     else:
         raise ValueError(f"Model {model_name} not supported.")
     result = query_fn(

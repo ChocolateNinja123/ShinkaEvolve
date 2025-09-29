@@ -3,6 +3,7 @@ import os
 import anthropic
 import openai
 import instructor
+import google.generativeai as genai
 from pathlib import Path
 from dotenv import load_dotenv
 from .models.pricing import (
@@ -17,11 +18,15 @@ env_path = Path(__file__).parent.parent.parent / ".env"
 load_dotenv(dotenv_path=env_path, override=True)
 
 
-def get_client_llm(model_name: str, structured_output: bool = False) -> Tuple[Any, str]:
+def get_client_llm(
+    model_name: str, structured_output: bool = False, system_msg: str = ""
+) -> Tuple[Any, str]:
     """Get the client and model for the given model name.
 
     Args:
         model_name (str): The name of the model to get the client.
+        structured_output (bool): Whether to use a structured output client.
+        system_msg (str): The system message to use for the client.
 
     Raises:
         ValueError: If the model is not supported.
@@ -69,15 +74,13 @@ def get_client_llm(model_name: str, structured_output: bool = False) -> Tuple[An
         if structured_output:
             client = instructor.from_openai(client, mode=instructor.Mode.MD_JSON)
     elif model_name in GEMINI_MODELS.keys():
-        client = openai.OpenAI(
-            api_key=os.environ["GEMINI_API_KEY"],
-            base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+        genai.configure(api_key=api_key)
+        client = genai.GenerativeModel(
+            model_name=model_name, system_instruction=system_msg
         )
         if structured_output:
-            client = instructor.from_openai(
-                client,
-                mode=instructor.Mode.GEMINI_JSON,
-            )
+            client = instructor.from_gemini(client, mode=instructor.Mode.GEMINI_JSON)
     else:
         raise ValueError(f"Model {model_name} not supported.")
 
